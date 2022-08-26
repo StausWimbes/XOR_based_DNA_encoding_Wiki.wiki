@@ -1,0 +1,1 @@
+Page for details about the settings
