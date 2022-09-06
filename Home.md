@@ -61,4 +61,4 @@ The `XorStep` setting controls how large the gap between the starting strands of
 
 Since some implementation details were not mentioned or poorly explained in the paper we had to decide ourself how to implement certain details of the encoding.
 
-For more details on the implementation details look [here](https://github.com/StausWimbes/XOR_based_DNA_encoding_Wiki/wiki/Implementation-Details).
+TODO: Write about implementation details.
