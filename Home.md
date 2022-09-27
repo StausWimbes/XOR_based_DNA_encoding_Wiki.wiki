@@ -23,15 +23,15 @@ Usage without installation: Copy `cmake-build/lib/xor_code_python.cpython-310-x8
 
 ## Windows
 ### C++
-Build project: ``  
-Run tests: ``  
-Run example: ``  
+Build project: `cmake -B .\cmake-build\; cmake --build .\cmake-build\`  
+Run tests: `start .\cmake-build\bin\xor_code_tests.exe`  
+Run example: `start .\cmake-build\bin\xor_code_run.exe`  
 
 ### Python
-Install package: ``  
-Run tests: ``  
-Run example: ``  
-Usage without installation: Copy `` next to Python files  
+Install package: `python -m pip install .`  
+Run tests: `python -m pytest .\python\`  
+Run example: `python .\python/examples\main.py`  
+Usage without installation: Copy `cmake-build/lib/xor_code_python.cp310-win_amd64.pyd` next to Python files  
 
 
 
