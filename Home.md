@@ -83,6 +83,28 @@ The `XorStep` setting controls how large the gap between the starting strands of
 
 # Implementation Details
 
-Since some implementation details were not mentioned or poorly explained in the paper we had to decide ourself how to implement certain details of the encoding.
+In this section, we briefly explain how our implementation of the encoding works. There were some details that were not explained in the paper. We will share how we implemented these details in this section.
 
-TODO: Write about implementation details.
+## Encoding
+
+The basic idea of the encoding is to take a series of bytes and a key and turn them into several short DNA strands, each strand containing a small portion of the data. We call this part the payload. To do this, we first divide the input data into the different payloads such that each payload has a fixed number of bytes. This number can be changed by the user but has to be at least $1$. Afterward, each payload is converted into a DNA sequence.
+
+To do this, each byte of a payload is first converted to a $5$- or $6$-digit tertiary number using a Huffman encoding. Then, each digit of the tertiary number is converted to a nucleotide using a rotating encoding that ensures that two consecutive nucleotides are never the same.
+
+To ensure that we know the order of the payloads while decoding, we add an address block to the back of each payload. The address of a payload is a $32$-bit number that is converted to nucleotides in the same way as the payloads. Finally, we add a sense nucleotide and a primer to the front and back of each strand. The sense nucleotide is necessary to ensure that we can check if a strand is inverted during decoding. The primers are used for the random access of the data. The primer is selected from a list of pre-generated primers using the hash value of the given key.
+
+After the payload strands are created, we still need to create the xor strands that give this encoding its name. To create an xor strand, we take at least two consecutive payload strands and create an xor payload. The xor operation between payloads is done by performing the xor operation for each nucleotide that has the same position within the payload, i.e. the first nucleotides of each payload are used to create the first nucleotide of the xor payload. The xor operation between nucleotides is done by mapping each nucleotide to a two-bit binary number and using those for the xor operation. The mapping works as follows: $A\rightarrow 00$, $C\rightarrow 01$, $G\rightarrow 10$, $T\rightarrow 11$.
+
+After the xor payload has been created, the xor strand is created the same way as a payload strand. The address of the xor strand is the smallest address of the payload strands that were used to create the xor strand. To distinguish between xor strands and payload strands during decoding, a single byte is added to the beginning of the address block of each strand. The byte is $00000000$ if the strand is a payload strand, and $11111111$ otherwise.
+
+To choose which payload strands should be used to create xor strands, two variables are important, $size$ and $step$. Both can be changed by the user. The $size$ variable determines how many consecutive payload strands are part of each xor strand creation. It must be at least $2$. The $step$ variable determines the smallest address of the payload strands used in the creation of the xor strands. An xor strand is generated starting at each payload strand with address $n * step$ with $n\in \mathbb{N}$.
+
+Let's take $size = 3$ and $step = 2$ as an example. Then the first xor strand ($n=0$) is created using the payload strands with addresses $0$, $1$ and $2$. The second xor strand ( $n=1$ ) is created using the payload strands with addresses $2$, $3$ and $4$.
+
+## Decoding
+
+During decoding, we first filter out all strands that have the wrong primers and repair all strands that are reversed or inverted. Then we try to repair and restore as many missing or damaged payload strands as possible using the xor strands. This is done in several steps.
+
+First, we use the existing payload strands to recreate the xor strands. If these xor strands match existing xor strands, we can mark the associated payload strands as correct. The next step is to identify existing xor strands where all but one of the associated payload strands are marked as correct. We can then use these to recreate the one missing payload strand. If there are still indices for which there is no payload strand that we could identify as correct, we simply select one of the existing payload strands with those indices, if they are available, and mark them as correct. We then attempt to recreate the missing strands again using the strands marked as correct. If strands are still missing after this, we simply randomly select the nucleotides for these strands.
+
+After that, we just need to convert all the payloads back into binary data by reversing the process that was described above. Finally, all binary payloads are reassembled in the order specified by the indices.
