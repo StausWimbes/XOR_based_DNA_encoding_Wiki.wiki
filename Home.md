@@ -99,7 +99,7 @@ After the xor payload has been created, the xor strand is created the same way a
 
 To choose which payload strands should be used to create xor strands, two variables are important, $size$ and $step$. Both can be changed by the user. The $size$ variable determines how many consecutive payload strands are part of each xor strand creation. It must be at least $2$. The $step$ variable determines the smallest address of the payload strands used in the creation of the xor strands. An xor strand is generated starting at each payload strand with address $n * step$ with $n\in \mathbb{N}$.
 
-Let's take $size = 3$ and $step = 2$ as an example. Then the first xor strand ($n=0$) is created using the payload strands with addresses $0$, $1$ and $2$. The second xor strand ( $n=1$ ) is created using the payload strands with addresses $2$, $3$ and $4$.
+Let's take $size = 3$ and $step = 2$ as an example. Then the first xor strand ( $n=0$ ) is created using the payload strands with addresses $0$, $1$ and $2$. The second xor strand ( $n=1$ ) is created using the payload strands with addresses $2$, $3$ and $4$.
 
 ## Decoding
 
