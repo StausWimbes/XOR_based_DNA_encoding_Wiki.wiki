@@ -24,8 +24,8 @@ Usage without installation: Copy `cmake-build/lib/xor_code_python.cpython-310-x8
 ## Windows
 ### C++
 Build project: `cmake -B .\cmake-build\; cmake --build .\cmake-build\`  
-Run tests: `start .\cmake-build\bin\xor_code_tests.exe`  
-Run example: `start .\cmake-build\bin\xor_code_run.exe`  
+Run tests: `start .\cmake-build\bin\Debug\xor_code_tests.exe`  
+Run example: `start .\cmake-build\bin\Debug\xor_code_run.exe`  
 
 ### Python
 Install package: `python -m pip install .`  
